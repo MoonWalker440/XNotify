@@ -14,6 +14,33 @@ XNotify is an **Android app** that checks the public feeds of the accounts you f
 🔗 Each Telegram post keeps the **View on X** link and adds an **Instant view** link, so Telegram shows the
 fxtwitter preview card (images, video, quotes).
 
+## 📸 Screenshot
+
+<details>
+ <summary>Expand</summary>
+
+<br>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155515_055.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_954.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_740.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_583.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_572.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_564.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_516.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_507.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_455.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_379.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_358.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_345.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_203.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_188.jpg" width="30%" />
+  <img src="https://raw.githubusercontent.com/MoonWalker440/XNotify/main/screenshot/IMG_20261219_155514_081.jpg" width="30%" />
+</p>
+
+</details>
+
 ---
 
 ## ⚙️ How it works
