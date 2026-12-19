@@ -1,0 +1,54 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Works whether you uploaded the project files themselves or one zip file:
+      # if there is no settings.gradle.kts at the top, unzip the zip first.
+      - name: Find or unzip the project
+        id: proj
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            Z=$(ls *.zip 2>/dev/null | head -1 || true)
+            if [ -n "$Z" ]; then mkdir -p _src && unzip -oq "$Z" -d _src; fi
+          fi
+          S=$(find . -name settings.gradle.kts -not -path './.git/*' | head -1)
+          echo "root=$(dirname "$S")" >> "$GITHUB_OUTPUT"
+          echo "Project root: $(dirname "$S")"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build
+        working-directory: ${{ steps.proj.outputs.root }}
+        run: |
+          set +e
+          gradle --no-daemon --console=plain assembleDebug 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            # put the real error where it is easy to see on a phone: top of the run page + summary
+            grep -E '^e: |error:|AAPT|What went wrong|Could not|Execution failed|Unresolved|FAILED' -A3 build.log | head -40 > errors.txt
+            { echo '### Build errors'; echo '```'; cat errors.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            msg=$(sed 's/%/%25/g' errors.txt | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Build errors::$msg"
+          fi
+          exit $code
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XNotify-apk
+          path: "**/build/outputs/apk/debug/*.apk"
