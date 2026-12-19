@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3, dark: AMOLED black with amber -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#F5BF48</item>
+        <item name="colorOnPrimary">#422C00</item>
+        <item name="colorPrimaryContainer">#5E4200</item>
+        <item name="colorOnPrimaryContainer">#FFDEA1</item>
+        <item name="colorSecondaryContainer">#574425</item>
+        <item name="colorOnSecondaryContainer">#FBDFA6</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorOnSurface">#EAE1D9</item>
+        <item name="colorSurfaceVariant">#4F4539</item>
+        <item name="colorOnSurfaceVariant">#D3C4B4</item>
+        <item name="colorOutline">#9C8F80</item>
+        <item name="colorSurfaceContainer">#0B0A08</item>
+        <item name="colorSurfaceContainerHigh">#14120E</item>
+        <item name="colorSurfaceContainerHighest">#1E1B16</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="chipStyle">@style/Widget.Material3.Chip.Filter</item>
+    </style>
+</resources>
