@@ -15,9 +15,24 @@ android {
         versionName = "4.0"
     }
 
+    // One fixed key for every build, so a new build always installs over the old app
+    // (GitHub creates a different random debug key on every run otherwise -> "signature changed").
+    signingConfigs {
+        create("fixed") {
+            storeFile = file("keystore.jks")
+            storePassword = "tweetnotifier"
+            keyAlias = "key"
+            keyPassword = "tweetnotifier"
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("fixed")
+        }
         getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("fixed")
         }
     }
 
