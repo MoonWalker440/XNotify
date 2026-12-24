@@ -47,7 +47,7 @@ object Dialogs {
 
     /** Where this account's posts go, which posts are skipped, and which sound they make. */
     fun editAccount(a: AppCompatActivity, user: String, members: List<String>? = null, onSaved: () -> Unit) {
-        val cfg = Store.accountCfg(user)
+        val cfg = Store.accountCfg(members?.firstOrNull() ?: user)
         val col = LinearLayout(a)
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(dp(a, 24), dp(a, 8), dp(a, 24), dp(a, 8))

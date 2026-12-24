@@ -236,8 +236,11 @@ object Sender {
     fun targetsFor(cfg: AccountCfg): List<Target> {
         val all = Store.targets()
         if (cfg.targets.isEmpty()) return all
+        // Chosen targets only. If the chosen ones were deleted, send nowhere (and say so) instead of
+        // falling back to every target, which would put posts into the wrong channel or topic.
         val chosen = all.filter { cfg.targets.contains(it.key()) }
-        return if (chosen.isEmpty()) all else chosen
+        if (chosen.isEmpty()) AppLog.add("⚠️ The Telegram target chosen for this account no longer exists - not sending to Telegram. Open the account (Edit) and choose a target.")
+        return chosen
     }
 
     /** Failed targets can be tried again later. */

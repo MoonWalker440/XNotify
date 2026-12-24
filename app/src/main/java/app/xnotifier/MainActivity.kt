@@ -912,7 +912,8 @@ class MainActivity : AppCompatActivity() {
         col.orientation = LinearLayout.VERTICAL
         col.addView(text("@$user", com.google.android.material.R.style.TextAppearance_Material3_BodyLarge))
         val left = Store.mutedUntil(user) - System.currentTimeMillis()
-        val sub = (if (left > 0) "🔇 muted for ${left / 60000L + 1} min · " else "") + Store.accountCfg(user).summary()
+        val toAll = Store.accountCfg(user).targets.isEmpty() && Store.targets().size > 1
+        val sub = (if (toAll) "⚠️ ALL targets · " else "") + (if (left > 0) "🔇 muted for ${left / 60000L + 1} min · " else "") + Store.accountCfg(user).summary()
         col.addView(text(sub, com.google.android.material.R.style.TextAppearance_Material3_BodySmall, muted()))
         col.setOnClickListener { Dialogs.editAccount(this, user) { refreshLists() } }
         r.addView(col, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))

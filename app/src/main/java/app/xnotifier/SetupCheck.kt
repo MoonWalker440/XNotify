@@ -90,6 +90,15 @@ object SetupCheck {
         // ---- accounts and state
         val accounts = Store.accounts()
         if (accounts.isEmpty()) log("⚠️ No accounts followed yet.") else log("✅ Following ${accounts.size} account(s)")
+        if (Store.targets().size > 1) {
+            val all = accounts.keys.filter { Store.accountCfg(it).targets.isEmpty() }
+            if (all.isNotEmpty()) log("⚠️ These accounts send to EVERY Telegram target (no target chosen): " + all.joinToString { "@$it" } + ". Tap Edit and choose one if that is not what you want.")
+            val lost = accounts.keys.filter { u ->
+                val k = Store.accountCfg(u).targets
+                k.isNotEmpty() && Store.targets().none { k.contains(it.key()) }
+            }
+            if (lost.isNotEmpty()) log("❌ The chosen target of " + lost.joinToString { "@$it" } + " no longer exists, so nothing is sent to Telegram for them.")
+        }
         if (Store.paused) log("⚠️ Paused from Telegram. Send /resume.")
         if (Quiet.active()) log("ℹ️ Quiet hours are active right now, so no checks run.")
         if (!Scheduler.isActive()) log("⚠️ XNotify is stopped. Press Start on Home.")
