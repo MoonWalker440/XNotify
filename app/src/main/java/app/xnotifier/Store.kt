@@ -451,6 +451,9 @@ object Store {
         val c = cfgMap()
         if (c.remove(user) != null) saveCfgMap(c)
         setMute(user, 0L)
+        // posts of this account that were waiting must not be sent later (with default settings = every target)
+        Outbox.removeUser(user)
+        Digest.removeUser(user)
     }
 
     // ---- per-account settings

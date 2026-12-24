@@ -122,6 +122,13 @@ object Outbox {
 
     fun size(): Int = list().size
 
+    /** Forget waiting posts of an account that is no longer followed. */
+    @Synchronized
+    fun removeUser(user: String) {
+        val l = list()
+        if (l.any { it.tweet.user == user }) save(l.filter { it.tweet.user != user })
+    }
+
     /** Tries the waiting posts again, oldest first. Stops at the first failure (probably no connection). */
     fun flush(ctx: Context, now: Long = System.currentTimeMillis()): Int {
         val items = list().filter { now - it.ts < MAX_AGE_MS }
@@ -140,6 +147,7 @@ object Outbox {
             val all = Store.targets()
             val targets = all.filter { t -> it.failed.contains(t.key()) }
             if (targets.isEmpty()) continue // those targets were removed, drop the post
+            if (!Store.accounts().containsKey(it.tweet.user)) continue // account was removed, drop the post
             val r = Sender.deliver(ctx, it.tweet, targets, record = false, phone = false)
             if (r.failed.isEmpty()) {
                 sent++
@@ -183,6 +191,16 @@ object Digest {
         Store.digestRaw = ""
     }
 
+    /** Forget collected posts of an account that is no longer followed. */
+    @Synchronized
+    fun removeUser(user: String) {
+        val l = list()
+        if (l.none { it.user == user }) return
+        val a = JSONArray()
+        for (x in l) if (x.user != user) a.put(x.toJson())
+        Store.digestRaw = if (a.length() == 0) "" else a.toString()
+    }
+
     private fun snippet(t: Tweet): String {
         val s = t.text.replace(Regex("\\s+"), " ").trim().ifEmpty { "(media post)" }
         return if (s.length > 140) s.substring(0, 140) + "…" else s
@@ -218,8 +236,12 @@ object Digest {
 
     /** Sends the collected posts. Returns how many posts it covered. */
     fun send(ctx: Context): Int {
-        val items = list()
-        if (items.isEmpty()) return 0
+        val followed = Store.accounts()
+        val items = list().filter { followed.containsKey(it.user) }
+        if (items.isEmpty()) {
+            clear()
+            return 0
+        }
         val byTarget = LinkedHashMap<String, Pair<Target, ArrayList<Tweet>>>()
         for (t in items) {
             for (target in Sender.targetsFor(Store.accountCfg(t.user))) {

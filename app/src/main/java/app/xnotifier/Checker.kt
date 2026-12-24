@@ -36,6 +36,7 @@ object Checker {
         }
         for ((user, last0) in Store.accounts()) {
             if (!keepGoing() || System.currentTimeMillis() > deadline) break
+            if (!Store.accounts().containsKey(user)) continue // removed while this check was running
             var last = last0
             // muted accounts are skipped; when the mute ends they start fresh (no flood of old posts)
             val mu = Store.mutedUntil(user)
@@ -62,6 +63,8 @@ object Checker {
                     val fresh = tweets.filter { it.num > lastNum }.take(cfg.catchUp.coerceIn(1, 20)).reversed()
                     val batch = if (Store.mergeThreads) Threads.merge(fresh) else fresh
                     for (t in batch) {
+                        // the account may have been removed while this check was running
+                        if (!Store.accounts().containsKey(user)) break
                         if (Filters.allow(t, cfg)) {
                             if (Store.dedupOn && Dedup.isDuplicate(t)) {
                                 AppLog.add("Skipped a duplicate of @${t.user}")
