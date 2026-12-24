@@ -65,7 +65,7 @@ object Dialogs {
                 boxes.add(Pair(cb, t))
                 col.addView(cb, lp(a, 0))
             }
-            col.addView(TextView(a).also { it.text = "Nothing ticked = all targets." }, lp(a, 0))
+            col.addView(TextView(a).also { it.text = "Tick where this account sends. With several targets, nothing ticked = nothing is sent to Telegram." }, lp(a, 0))
         }
 
         col.addView(label(a, "Which posts", 16))

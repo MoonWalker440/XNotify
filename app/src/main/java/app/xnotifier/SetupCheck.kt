@@ -92,7 +92,7 @@ object SetupCheck {
         if (accounts.isEmpty()) log("⚠️ No accounts followed yet.") else log("✅ Following ${accounts.size} account(s)")
         if (Store.targets().size > 1) {
             val all = accounts.keys.filter { Store.accountCfg(it).targets.isEmpty() }
-            if (all.isNotEmpty()) log("⚠️ These accounts send to EVERY Telegram target (no target chosen): " + all.joinToString { "@$it" } + ". Tap Edit and choose one if that is not what you want.")
+            if (all.isNotEmpty()) log("⚠️ No Telegram target chosen for " + all.joinToString { "@$it" } + ", so nothing is sent to Telegram for them. Tap the account, Edit, and tick a target.")
             val lost = accounts.keys.filter { u ->
                 val k = Store.accountCfg(u).targets
                 k.isNotEmpty() && Store.targets().none { k.contains(it.key()) }

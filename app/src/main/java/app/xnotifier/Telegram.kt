@@ -232,14 +232,20 @@ object Phone {
 }
 
 object Sender {
-    /** The Telegram targets this account sends to: its chosen ones, or all when none (or none left) are chosen. */
+    /**
+     * The Telegram targets this account sends to: only the ones ticked in its settings.
+     * Never "all targets" as a fallback: with several targets and none ticked (or the ticked ones deleted)
+     * nothing goes to Telegram. Only when there is exactly one target does an account with no choice use it.
+     */
     fun targetsFor(cfg: AccountCfg): List<Target> {
         val all = Store.targets()
-        if (cfg.targets.isEmpty()) return all
-        // Chosen targets only. If the chosen ones were deleted, send nowhere (and say so) instead of
-        // falling back to every target, which would put posts into the wrong channel or topic.
+        if (cfg.targets.isEmpty()) {
+            if (all.size == 1) return all
+            if (all.size > 1) AppLog.add("⚠️ An account has no Telegram target chosen - not sending to Telegram. Tap it on Home (Edit) and tick where its posts should go.")
+            return emptyList()
+        }
         val chosen = all.filter { cfg.targets.contains(it.key()) }
-        if (chosen.isEmpty()) AppLog.add("⚠️ The Telegram target chosen for this account no longer exists - not sending to Telegram. Open the account (Edit) and choose a target.")
+        if (chosen.isEmpty()) AppLog.add("⚠️ The Telegram target chosen for an account no longer exists - not sending to Telegram. Open the account (Edit) and choose a target.")
         return chosen
     }
 
@@ -265,14 +271,20 @@ object Sender {
      * record = add to history and statistics.
      */
     fun deliver(ctx: Context, t0: Tweet, only: List<Target>? = null, record: Boolean = true, phone: Boolean = true): Result {
-        val cfg = Store.accountCfg(t0.user)
+        // Settings belong to the FOLLOWED account, not to the post's author (retweets and letter case differ).
+        val acc = Store.resolveAccount(t0.account.ifEmpty { t0.user })
+        val cfg = if (acc != null) Store.accountCfg(acc) else AccountCfg()
         val t = if (only == null) enrich(t0) else t0
         val sound = if (t.urgent) 3 else cfg.sound
         val failed = ArrayList<Target>()
         val token = Store.botToken
         if (Store.sendTelegram && token.isNotEmpty()) {
             val buttons = Store.postButtons && Control.ready()
-            for (target in only ?: targetsFor(cfg)) {
+            val list = if (only != null) only else if (acc != null) targetsFor(cfg) else {
+                AppLog.add("Skipped Telegram for a post of @${t0.user}: that account is not followed (any more)")
+                emptyList()
+            }
+            for (target in list) {
                 val err = Tg.sendTweet(
                     token, target, t, Store.fxPreview, Store.fxDomain,
                     silent = sound == 1, template = Store.template, buttons = buttons
@@ -286,7 +298,7 @@ object Sender {
         if (phone && Store.phoneNotify) Phone.notify(ctx, t, sound)
         if (record) {
             History.add(t)
-            Stats.record(t.user)
+            Stats.record(acc ?: t.user)
         }
         return Result(failed, t)
     }

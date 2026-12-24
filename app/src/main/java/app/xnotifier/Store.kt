@@ -480,7 +480,15 @@ object Store {
     }
 
     @Synchronized
-    fun accountCfg(user: String): AccountCfg = cfgMap()[user] ?: AccountCfg()
+    fun accountCfg(user: String): AccountCfg = cfgMap()[resolveAccount(user) ?: user] ?: AccountCfg()
+
+    /** The followed account's stored name for this name (ignoring letter case), or null when it is not followed. */
+    fun resolveAccount(name: String): String? {
+        if (name.isEmpty()) return null
+        val m = accounts()
+        if (m.containsKey(name)) return name
+        return m.keys.firstOrNull { it.equals(name, ignoreCase = true) }
+    }
 
     @Synchronized
     fun setAccountCfg(user: String, cfg: AccountCfg) {

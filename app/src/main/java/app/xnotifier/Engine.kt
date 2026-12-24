@@ -25,6 +25,7 @@ data class Tweet(
     val translation: String = "", // filled in when translation is on
     val translatedFrom: String = "",
     val urgent: Boolean = false, // matched one of the urgent words
+    val account: String = "", // the FOLLOWED account this came from (the author can differ: retweets, other letter case)
 ) {
     val num: Long get() = id.toLongOrNull() ?: 0L
 }

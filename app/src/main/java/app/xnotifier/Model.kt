@@ -76,7 +76,7 @@ fun Tweet.toJson(ts: Long = 0L): JSONObject {
     o.put("id", id).put("user", user).put("name", name).put("text", text).put("link", link)
     o.put("images", JSONArray(images)).put("kind", kind)
     o.put("reply", replyTo).put("quote", quote).put("media", hasMedia).put("ts", ts)
-    o.put("tr", translation).put("trf", translatedFrom).put("urg", urgent)
+    o.put("tr", translation).put("trf", translatedFrom).put("urg", urgent).put("acc", account)
     return o
 }
 
@@ -87,7 +87,7 @@ fun tweetFromJson(o: JSONObject): Tweet {
     return Tweet(
         o.optString("id"), o.optString("user"), o.optString("name"), o.optString("text"), o.optString("link"),
         imgs, o.optString("kind", "tweet"), o.optString("reply"), o.optString("quote"), o.optBoolean("media"),
-        o.optString("tr"), o.optString("trf"), o.optBoolean("urg")
+        o.optString("tr"), o.optString("trf"), o.optBoolean("urg"), o.optString("acc")
     )
 }
 

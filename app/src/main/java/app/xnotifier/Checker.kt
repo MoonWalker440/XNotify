@@ -50,7 +50,7 @@ object Checker {
             if (!force && cfg.everySec > 0 && startedAt - Store.checkedAt(user) < cfg.everySec * 1000L) continue
             attempted++
             try {
-                val tweets = Engine.fetchFeed(user, deadline)
+                val tweets = Engine.fetchFeed(user, deadline).map { it.copy(account = user) }
                 failsInRow = 0
                 okCount++
                 Store.setChecked(user, System.currentTimeMillis())
